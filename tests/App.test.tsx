@@ -12,7 +12,7 @@ describe('App', () => {
   it('renders instructions text', () => {
     render(<App />);
     
-    expect(screen.getByText(/Click "New Chat" in the sidebar/)).toBeInTheDocument();
+    expect(screen.getByText(/Start a conversation by typing a message below/)).toBeInTheDocument();
   });
 
   it('renders layout with sidebar', () => {
