@@ -3,6 +3,7 @@ import { Layout } from './components/Layout';
 import { ChatMessage } from './components/ChatMessage';
 import type { Message } from './components/ChatMessage';
 import { ChatInput } from './components/ChatInput';
+import { MessageDetailSidebar } from './components/MessageDetailSidebar';
 
 // Placeholder API call
 async function sendMessageToAPI(message: string): Promise<string> {
@@ -14,6 +15,7 @@ async function sendMessageToAPI(message: string): Promise<string> {
 export function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -56,8 +58,24 @@ export function App() {
     }
   };
 
+  const handleMessageClick = (message: Message) => {
+    if (message.role === 'assistant') {
+      setSelectedMessage(message);
+    }
+  };
+
   return (
-    <Layout>
+    <Layout
+      rightSidebarOpen={selectedMessage !== null}
+      rightSidebarContent={
+        <MessageDetailSidebar
+          message={selectedMessage}
+          isOpen={selectedMessage !== null}
+          onClose={() => setSelectedMessage(null)}
+        />
+      }
+      onRightSidebarClose={() => setSelectedMessage(null)}
+    >
       <div className="flex flex-col h-screen">
         {/* Chat messages area */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8">
@@ -73,7 +91,11 @@ export function App() {
           ) : (
             <div className="max-w-4xl mx-auto">
               {messages.map((message) => (
-                <ChatMessage key={message.id} message={message} />
+                <ChatMessage
+                  key={message.id}
+                  message={message}
+                  onMessageClick={handleMessageClick}
+                />
               ))}
               <div ref={messagesEndRef} />
             </div>

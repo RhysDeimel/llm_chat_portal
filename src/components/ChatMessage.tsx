@@ -11,10 +11,12 @@ export interface Message {
 
 interface ChatMessageProps {
   message: Message;
+  onMessageClick?: (message: Message) => void;
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message, onMessageClick }: ChatMessageProps) {
   const isUser = message.role === 'user';
+  const isAssistant = message.role === 'assistant';
 
   return (
     <div
@@ -28,8 +30,10 @@ export function ChatMessage({ message }: ChatMessageProps) {
           'max-w-[70%] rounded-lg px-4 py-3',
           isUser
             ? 'bg-primary text-primary-foreground'
-            : 'bg-muted text-muted-foreground'
+            : 'bg-muted text-muted-foreground',
+          isAssistant && onMessageClick && 'cursor-pointer hover:opacity-80 transition-opacity'
         )}
+        onClick={() => isAssistant && onMessageClick?.(message)}
       >
         <p className="text-sm whitespace-pre-wrap break-words">
           {message.content}
